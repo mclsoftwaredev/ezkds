@@ -1,0 +1,5 @@
+{
+  "name": "EZ KDS",
+  "description": "A professional-grade Kitchen Display System (KDS) simulating Square API integration. Features real-time order ticketing, bump capabilities, performance timing, and Gemini-powered kitchen intelligence for aggregate item summaries.",
+  "requestFramePermissions": []
+}
