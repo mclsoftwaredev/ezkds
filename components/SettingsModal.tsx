@@ -19,7 +19,8 @@ const DEFAULT_SETTINGS: AppSettings = {
   lateThresholdMinutes: 5,
   soundEnabled: true,
   selectedSound: 'standard-beep',
-  pollingInterval: 10
+  pollingInterval: 10,
+  voiceAnnouncementsEnabled: true
 };
 
 // Curated Palette for Kitchen Displays (High contrast, clear semantic meanings)
@@ -276,7 +277,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                             <option key={sound.id} value={sound.id}>{sound.name}</option>
                         ))}
                     </select>
-                    <button 
+                    <button
                         onClick={handleTestSound}
                         className="p-2 bg-gray-700 hover:bg-gray-600 text-white rounded border border-gray-600 hover:border-gray-500 transition-colors"
                         title="Test Sound"
@@ -284,6 +285,22 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         <Play size={16} />
                     </button>
                  </div>
+             </div>
+
+             {/* Voice Announcements Toggle */}
+             <div className="flex justify-between items-center px-2 pt-4 border-t border-gray-800">
+                <label className="text-sm text-gray-300 font-medium">Voice Announcements</label>
+                <div className="flex items-center gap-2">
+                    <label className="text-xs text-gray-400 mr-2 cursor-pointer" onClick={() => setLocalSettings({...localSettings, voiceAnnouncementsEnabled: !localSettings.voiceAnnouncementsEnabled})}>
+                        {localSettings.voiceAnnouncementsEnabled ? 'On' : 'Off'}
+                    </label>
+                    <button
+                        onClick={() => setLocalSettings({...localSettings, voiceAnnouncementsEnabled: !localSettings.voiceAnnouncementsEnabled})}
+                        className={`w-10 h-5 rounded-full transition-colors relative ${localSettings.voiceAnnouncementsEnabled ? 'bg-green-600' : 'bg-gray-700'}`}
+                    >
+                        <div className={`absolute top-1 w-3 h-3 bg-white rounded-full transition-transform shadow-sm ${localSettings.voiceAnnouncementsEnabled ? 'left-6' : 'left-1'}`}></div>
+                    </button>
+                </div>
              </div>
           </div>
 

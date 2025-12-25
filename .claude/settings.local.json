@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm install:*)",
+      "Bash(npx cap init:*)",
+      "Bash(npx cap add android)",
+      "Bash(npx cap:*)",
+      "Bash(npm run build:mobile:*)",
+      "Bash(ls:*)",
+      "Bash(npm run open:android:*)",
+      "Bash(npm run dev:*)",
+      "Bash(timeout:*)"
+    ]
+  }
+}

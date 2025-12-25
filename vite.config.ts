@@ -18,6 +18,13 @@ export default defineConfig(({ mode }) => {
         alias: {
           '@': path.resolve(__dirname, '.'),
         }
+      },
+      build: {
+        outDir: 'dist',
+        // Ensure assets work properly on mobile
+        assetsDir: 'assets',
+        // Important for Capacitor - use relative paths
+        base: './'
       }
     };
 });

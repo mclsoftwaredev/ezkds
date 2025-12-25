@@ -2,11 +2,10 @@
 import React, { useState, useCallback, useEffect, useRef } from 'react';
 import { Order, OrderState, KdsStats, AppSettings } from './types';
 import { connectSquare, generateMockIncomingOrder, completeOAuthFlow, fetchActiveOrders, hasValidConfig, getRedirectUri, isSandboxMode, setManualRedirectUri, getSquareAppId, toggleMockMode, isMockModeEnabled } from './services/squareService';
-import { analyzeKitchenLoad, speakKitchenSummary, stopSpeaking } from './services/geminiService';
+import { speakNewOrder } from './services/geminiService';
 import { playNotificationSound } from './services/soundService';
 import { TicketCard } from './components/TicketCard';
 import { StatsBar } from './components/StatsBar';
-import { GeminiAssistant } from './components/GeminiAssistant';
 import { RecallModal } from './components/RecallModal';
 import { AllDayPanel } from './components/AllDayPanel';
 import { SettingsModal } from './components/SettingsModal';
@@ -20,7 +19,8 @@ const DEFAULT_SETTINGS: AppSettings = {
   lateThresholdMinutes: 5,
   soundEnabled: true,
   selectedSound: 'standard-beep',
-  pollingInterval: 10
+  pollingInterval: 10,
+  voiceAnnouncementsEnabled: true
 };
 
 const App: React.FC = () => {
@@ -35,13 +35,9 @@ const App: React.FC = () => {
   
   // Track previous order count to trigger sounds
   const prevOrderCountRef = useRef(0);
+  const prevOrderIdsRef = useRef<Set<string>>(new Set());
 
   // UI States
-  const [aiSummary, setAiSummary] = useState<string>('');
-  const [isAiOpen, setIsAiOpen] = useState(false);
-  const [isAiLoading, setIsAiLoading] = useState(false);
-  const [isAiSpeaking, setIsAiSpeaking] = useState(false);
-
   const [showRecall, setShowRecall] = useState(false);
   const [showAllDay, setShowAllDay] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
@@ -72,15 +68,29 @@ const App: React.FC = () => {
       localStorage.setItem('ezkds_settings', JSON.stringify(newSettings));
   };
 
-  // Sound Trigger Effect
+  // Sound and Voice Announcement Effect
   useEffect(() => {
-    if (orders.length > prevOrderCountRef.current) {
-      if (settings.soundEnabled && isConnected) {
+    const currentOrderIds = new Set(orders.map(o => o.id));
+
+    // Find new orders
+    const newOrders = orders.filter(order => !prevOrderIdsRef.current.has(order.id));
+
+    if (newOrders.length > 0 && isConnected) {
+      // Play notification sound
+      if (settings.soundEnabled) {
         playNotificationSound(settings.selectedSound);
       }
+
+      // Announce each new order
+      if (settings.voiceAnnouncementsEnabled) {
+        newOrders.forEach(order => speakNewOrder(order));
+      }
     }
+
+    // Update refs
     prevOrderCountRef.current = orders.length;
-  }, [orders.length, settings.soundEnabled, settings.selectedSound, isConnected]);
+    prevOrderIdsRef.current = currentOrderIds;
+  }, [orders, settings.soundEnabled, settings.voiceAnnouncementsEnabled, settings.selectedSound, isConnected]);
 
   // Use State-based logout instead of hard reload
   const handleLogout = () => {
@@ -283,38 +293,14 @@ const App: React.FC = () => {
       : 0
   };
 
-  // AI Handler
-  const handleAiAnalysis = async () => {
-    if (isAiOpen && isAiSpeaking) {
-        stopSpeaking();
-        setIsAiSpeaking(false);
-        setIsAiOpen(false);
-        return;
-    }
-
-    setIsAiOpen(true);
-    setIsAiLoading(true);
-    setAiSummary('');
-    stopSpeaking();
-
-    try {
-      const result = await analyzeKitchenLoad(orders);
-      setAiSummary(result);
-      setIsAiLoading(false);
-      setIsAiSpeaking(true);
-      await speakKitchenSummary(result);
-      setIsAiSpeaking(false);
-
-    } catch (e) {
-      setAiSummary("Could not analyze kitchen load.");
-      setIsAiLoading(false);
-      setIsAiSpeaking(false);
-    }
-  };
-
-  const handleStopSpeaking = () => {
-    stopSpeaking();
-    setIsAiSpeaking(false);
+  // Voice Announcements Toggle
+  const handleToggleVoice = () => {
+    const newSettings = {
+      ...settings,
+      voiceAnnouncementsEnabled: !settings.voiceAnnouncementsEnabled
+    };
+    setSettings(newSettings);
+    localStorage.setItem('ezkds_settings', JSON.stringify(newSettings));
   };
 
   const saveManualUri = () => {
@@ -483,15 +469,15 @@ const App: React.FC = () => {
       className="min-h-screen text-gray-100 flex flex-col relative overflow-hidden transition-colors duration-300"
       style={{ backgroundColor: settings.appBackgroundColor }}
     >
-      <StatsBar 
-        stats={stats} 
-        onSimulateOrder={simulateNewOrder} 
-        onToggleAI={handleAiAnalysis}
+      <StatsBar
+        stats={stats}
+        onSimulateOrder={simulateNewOrder}
+        onToggleVoice={handleToggleVoice}
         onToggleHistory={() => setShowRecall(true)}
         onToggleAllDay={() => setShowAllDay(!showAllDay)}
         onOpenSettings={() => setShowSettings(true)}
         onToggleDebug={() => setShowDebug(!showDebug)}
-        aiLoading={isAiLoading}
+        voiceEnabled={settings.voiceAnnouncementsEnabled}
         showAllDay={showAllDay}
       />
 
@@ -539,14 +525,6 @@ const App: React.FC = () => {
       </div>
 
       {/* Overlays */}
-      <GeminiAssistant 
-        summary={aiSummary} 
-        isOpen={isAiOpen} 
-        onClose={() => { setIsAiOpen(false); stopSpeaking(); setIsAiSpeaking(false); }} 
-        isSpeaking={isAiSpeaking}
-        onStopSpeaking={handleStopSpeaking}
-      />
-      
       <RecallModal 
         completedOrders={completedOrders}
         isOpen={showRecall}

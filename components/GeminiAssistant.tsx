@@ -26,7 +26,7 @@ export const GeminiAssistant: React.FC<GeminiAssistantProps> = ({
         <div className="bg-purple-900/20 p-3 flex items-center justify-between border-b border-purple-500/30">
           <div className="flex items-center gap-2 text-purple-300 font-bold">
             <Sparkles size={18} />
-            <span>Kitchen Intelligence</span>
+            <span>Order Summary</span>
           </div>
           <button onClick={onClose} className="text-gray-400 hover:text-white">
             <X size={18} />

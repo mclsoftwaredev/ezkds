@@ -47,6 +47,7 @@ export interface AppSettings {
   soundEnabled: boolean;
   selectedSound: string;
   pollingInterval: number; // Seconds
+  voiceAnnouncementsEnabled: boolean; // Read orders aloud
 }
 
 export interface ApiLogEntry {

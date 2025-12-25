@@ -1,30 +1,30 @@
 
 import React from 'react';
-import { KdsStats } from '../types';
-import { Activity, CheckCircle, Clock, History, ChefHat, Settings, Terminal } from 'lucide-react';
+import { KdsStats, AppSettings } from '../types';
+import { Activity, CheckCircle, Clock, History, ChefHat, Settings, Terminal, AudioLines } from 'lucide-react';
 import { isMockModeEnabled } from '../services/squareService';
 
 interface StatsBarProps {
   stats: KdsStats;
   onSimulateOrder: () => void;
-  onToggleAI: () => void;
+  onToggleVoice: () => void;
   onToggleHistory: () => void;
   onToggleAllDay: () => void;
   onOpenSettings: () => void;
   onToggleDebug: () => void;
-  aiLoading: boolean;
+  voiceEnabled: boolean;
   showAllDay: boolean;
 }
 
-export const StatsBar: React.FC<StatsBarProps> = ({ 
-  stats, 
-  onSimulateOrder, 
-  onToggleAI, 
+export const StatsBar: React.FC<StatsBarProps> = ({
+  stats,
+  onSimulateOrder,
+  onToggleVoice,
   onToggleHistory,
   onToggleAllDay,
   onOpenSettings,
   onToggleDebug,
-  aiLoading,
+  voiceEnabled,
   showAllDay
 }) => {
   const isMock = isMockModeEnabled();
@@ -78,13 +78,17 @@ export const StatsBar: React.FC<StatsBarProps> = ({
             </button>
          </div>
 
+         {/* Voice Announcements Toggle */}
          <button
-          onClick={onToggleAI}
-          disabled={aiLoading}
-          className={`px-4 py-2 rounded border border-purple-500/50 text-purple-300 text-xs font-bold uppercase hover:bg-purple-900/30 transition-colors flex items-center gap-2 ${aiLoading ? 'opacity-50 cursor-not-allowed' : ''}`}
+          onClick={onToggleVoice}
+          className={`p-3 rounded-lg transition-all shadow-lg ${
+            voiceEnabled
+              ? 'bg-green-600 hover:bg-green-500 text-white'
+              : 'bg-red-600 hover:bg-red-500 text-white'
+          }`}
+          title={voiceEnabled ? 'Voice Announcements: ON' : 'Voice Announcements: OFF'}
         >
-          {aiLoading ? <div className="w-3 h-3 rounded-full border-2 border-purple-400 border-t-transparent animate-spin" /> : null}
-          {aiLoading ? 'Wait' : 'Kitchen Intel'}
+          <AudioLines size={20} />
         </button>
 
         {/* Mock Only Add Order Button */}
